@@ -17,7 +17,9 @@ import {
   listOpenSales,
   listSaleItems,
   listSales,
+  updateSale,
   type CreateSaleInput,
+  type UpdateSaleInput,
 } from '../services/sales'
 import { fetchSalesOverview } from '../services/dashboard'
 
@@ -112,5 +114,10 @@ export function useSaleMutations() {
     onSuccess: invalidate,
   })
 
-  return { create, cancel }
+  const update = useMutation({
+    mutationFn: (input: UpdateSaleInput) => updateSale(input),
+    onSuccess: invalidate,
+  })
+
+  return { create, cancel, update }
 }

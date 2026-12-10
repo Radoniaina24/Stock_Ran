@@ -176,6 +176,37 @@ export interface CancelSaleResult {
   refundedAmount: number
 }
 
+export interface UpdateSaleInput {
+  saleId: string
+  clientId: string
+  saleDate: string
+  comment: string | null
+  discountAmount: number
+  items: SaleLineInput[]
+}
+
+/**
+ * Modifie les articles, quantités, prix, remise, client et date d'une vente.
+ * Ajuste le stock par écart. Ne crée ni n'annule aucun paiement.
+ */
+export async function updateSale(input: UpdateSaleInput): Promise<Sale> {
+  const { data, error } = await supabase.rpc('update_sale', {
+    p_sale_id: input.saleId,
+    p_client_id: input.clientId,
+    p_sale_date: input.saleDate,
+    p_items: input.items.map((line) => ({
+      product_id: line.productId,
+      quantity: line.quantity,
+      unit_price: line.unitPrice,
+    })),
+    p_comment: input.comment,
+    p_discount_amount: input.discountAmount,
+  })
+
+  if (error) throw error
+  return data as Sale
+}
+
 /**
  * Annule la vente : le stock est réintégré et, dans la même transaction,
  * tous les paiements non annulés sont marqués remboursés (cancelled).

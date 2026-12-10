@@ -39,7 +39,9 @@ Aucune gestion de fournisseurs ni de commandes.
   Les pages dédiées sont accessibles depuis la navigation (entrées de stock / sorties de stock).
 - **Ventes** : création par lignes (prix unitaire **figé** à la vente), remise éventuelle,
   encaissement immédiat partiel ou total, références automatiques (`VTE-0001`), détails avec
-  lignes et paiements, annulation avec réintégration du stock.
+  lignes et paiements, **modification** des articles / quantités / prix / remise (RPC
+  `update_sale`, stock ajusté par écart, refus si le net passe sous l'encaissé), annulation
+  avec réintégration du stock.
 - **Paiements** : encaissements enregistrés par RPC (`record_payment`), moyens de paiement,
   historique consultable et annulation tracée (les paiements validés ne sont jamais supprimés).
 - **Créances clients** : total à recouvrer, ventes partiellement réglées, encaissement direct

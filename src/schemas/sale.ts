@@ -91,6 +91,44 @@ export const saleSchema = z
 export type SaleFormValues = z.input<typeof saleSchema>
 export type SaleFormPayload = z.output<typeof saleSchema>
 
+/**
+ * Modification d'une vente (option B) : articles, quantités, prix, remise,
+ * client, date et commentaire. Aucun champ de paiement.
+ */
+export const saleEditSchema = z
+  .object({
+    clientId: z.string().min(1, 'Sélectionnez un client.'),
+    saleDate: dateField('La date de vente'),
+    comment: optionalText(500, 'Le commentaire'),
+    discountAmount: numberField('La remise', { min: 0, max: 1_000_000_000_000 }),
+    items: z.array(saleLineSchema).min(1, 'Ajoutez au moins un produit à la vente.'),
+  })
+  .superRefine((values, ctx) => {
+    const seen = new Set<string>()
+    values.items.forEach((line, index) => {
+      if (seen.has(line.productId)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Ce produit apparaît plusieurs fois dans la vente.',
+          path: ['items', index, 'productId'],
+        })
+      }
+      seen.add(line.productId)
+    })
+
+    const subtotal = computeSubtotal(values.items)
+    if (values.discountAmount > subtotal) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'La remise ne peut pas dépasser le montant brut de la vente.',
+        path: ['discountAmount'],
+      })
+    }
+  })
+
+export type SaleEditFormValues = z.input<typeof saleEditSchema>
+export type SaleEditFormPayload = z.output<typeof saleEditSchema>
+
 const today = new Date()
 
 export const SALE_DEFAULT_VALUES: SaleFormValues = {

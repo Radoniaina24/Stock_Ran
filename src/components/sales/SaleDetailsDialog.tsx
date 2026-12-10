@@ -3,6 +3,7 @@ import {
   Ban,
   Banknote,
   FileText,
+  Pencil,
   ReceiptText,
   ShoppingBag,
 } from 'lucide-react'
@@ -28,6 +29,7 @@ import {
 } from '../ui/table'
 import { EmptyState, LoadingState } from '../ui/states'
 import { PaymentFormDialog } from './PaymentFormDialog'
+import { SaleEditDialog } from './SaleEditDialog'
 import {
   PaymentMethodBadge,
   PaymentProgress,
@@ -61,6 +63,7 @@ export function SaleDetailsDialog({ sale, onClose }: SaleDetailsDialogProps) {
   const userLabel = useUserLabel()
 
   const [paymentOpen, setPaymentOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
   const [cancelSaleOpen, setCancelSaleOpen] = useState(false)
   const [cancellingPayment, setCancellingPayment] = useState<PaymentRow | null>(null)
   const [cancelComment, setCancelComment] = useState('')
@@ -139,6 +142,14 @@ export function SaleDetailsDialog({ sale, onClose }: SaleDetailsDialogProps) {
             </Button>
             {isCancelled ? null : (
               <>
+                <Button
+                  variant="outline"
+                  onClick={() => setEditOpen(true)}
+                  disabled={!data || items.isLoading}
+                >
+                  <Pencil className="size-4" />
+                  Modifier
+                </Button>
                 <Button
                   variant="destructive"
                   onClick={() => setCancelSaleOpen(true)}
@@ -331,6 +342,14 @@ export function SaleDetailsDialog({ sale, onClose }: SaleDetailsDialogProps) {
 
       {paymentOpen && data ? (
         <PaymentFormDialog sale={data} onClose={() => setPaymentOpen(false)} />
+      ) : null}
+
+      {editOpen && data ? (
+        <SaleEditDialog
+          sale={data}
+          items={lines}
+          onClose={() => setEditOpen(false)}
+        />
       ) : null}
 
       <ConfirmDialog
