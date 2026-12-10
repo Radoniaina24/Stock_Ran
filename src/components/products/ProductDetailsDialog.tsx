@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { Product, StockMovement } from '../../types/database'
 import { EMPTY_MOVEMENT_FILTERS } from '../../types/database'
+import { movementContextLabel } from '../../lib/movements'
 import { cn, formatAmount, formatDate, formatQuantity } from '../../lib/utils'
 import { getProductStatus, STOCK_STATUS_LABELS } from '../../lib/stock'
 import { useMovements } from '../../hooks/useMovements'
@@ -51,6 +52,7 @@ function MovementRow({ movement, unit }: { movement: StockMovement; unit: string
   const delta = Number(movement.quantity_after) - Number(movement.quantity_before)
   const config = MOVEMENT_ICONS[movement.type]
   const Icon = config.icon
+  const context = movementContextLabel(movement)
 
   return (
     <li className="flex items-center gap-3 py-2.5">
@@ -59,7 +61,10 @@ function MovementRow({ movement, unit }: { movement: StockMovement; unit: string
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium capitalize text-foreground">{movement.reason}</p>
-        <p className="text-xs text-muted-foreground">{formatDate(movement.created_at)}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {formatDate(movement.created_at)}
+          {context ? ` · ${context}` : ''}
+        </p>
       </div>
       <div className="shrink-0 text-end">
         <p

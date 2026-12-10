@@ -36,6 +36,8 @@ export function movementsToCsv(rows: StockMovement[], authorLabel: AuthorLabel =
     'Stock avant',
     'Stock après',
     'Motif',
+    'Client',
+    'Vente',
     'Commentaire',
     'Utilisateur',
   ]
@@ -50,6 +52,8 @@ export function movementsToCsv(rows: StockMovement[], authorLabel: AuthorLabel =
       row.quantity_before,
       row.quantity_after,
       row.reason,
+      row.client_name ?? '',
+      row.sale_reference ?? '',
       row.comment ?? '',
       authorLabel(row.created_by),
     ]

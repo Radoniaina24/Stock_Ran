@@ -40,6 +40,13 @@ export interface StockMovement {
   product_name: string
   created_at: string
   created_by: string | null
+  /**
+   * Enrichissement lecture seule : client de la vente liée (référence VTE
+   * trouvée dans le commentaire). Absent pour les mouvements hors vente.
+   */
+  sale_reference?: string | null
+  client_name?: string | null
+  client_code?: string | null
 }
 
 export type StockStatus = 'out' | 'low' | 'ok'

@@ -1,8 +1,19 @@
 import type { ReactNode } from 'react'
-import { ArrowRight, CalendarClock, Filter, Hash, MessageSquareText, Tag, UserRound } from 'lucide-react'
+import {
+  ArrowRight,
+  CalendarClock,
+  Filter,
+  Hash,
+  MessageSquareText,
+  ShoppingCart,
+  Tag,
+  UserRound,
+  Users,
+} from 'lucide-react'
 import { Button } from '../ui/button'
 import { Modal, ModalIcon } from '../ui/dialog'
 import type { StockMovement } from '../../types/database'
+import { movementClientLabel } from '../../lib/movements'
 import { cn, formatQuantity } from '../../lib/utils'
 import { MovementBadge } from './MovementBadge'
 import { deltaClassName, formatDelta, movementDelta, MOVEMENT_STYLES } from './movement-style'
@@ -99,6 +110,20 @@ export function MovementDetailsDialog({ movement, userLabel, onClose, onFilterPr
             <Detail icon={Tag} label="Motif">
               <span className="capitalize">{movement.reason}</span>
             </Detail>
+            {movement.client_name || movement.sale_reference ? (
+              <>
+                {movement.client_name ? (
+                  <Detail icon={Users} label="Client">
+                    {movementClientLabel(movement)}
+                  </Detail>
+                ) : null}
+                {movement.sale_reference ? (
+                  <Detail icon={ShoppingCart} label="Vente">
+                    <span className="font-mono">{movement.sale_reference}</span>
+                  </Detail>
+                ) : null}
+              </>
+            ) : null}
             <Detail icon={CalendarClock} label="Date et heure">
               {fullDateFormat.format(new Date(movement.created_at))}
             </Detail>

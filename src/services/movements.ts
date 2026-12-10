@@ -1,6 +1,56 @@
 import { supabase } from '../lib/supabase'
+import { extractSaleReference } from '../lib/movements'
 import type { MovementFilters, MovementType, StockMovement } from '../types/database'
 import { sanitizeSearch } from './products'
+
+interface SaleClientRow {
+  reference: string
+  client_name: string | null
+  client_code: string | null
+}
+
+/**
+ * Attache le client acheteur aux mouvements issus d'une vente, via la
+ * référence VTE présente dans le commentaire. Aucune écriture en base.
+ */
+async function enrichMovementsWithClients(
+  userId: string,
+  movements: StockMovement[],
+): Promise<StockMovement[]> {
+  const refs = Array.from(
+    new Set(
+      movements
+        .map((movement) => extractSaleReference(movement.comment))
+        .filter((value): value is string => Boolean(value)),
+    ),
+  )
+  if (refs.length === 0) return movements
+
+  const { data, error } = await supabase
+    .from('sale_balances')
+    .select('reference, client_name, client_code')
+    .eq('user_id', userId)
+    .in('reference', refs)
+
+  if (error) throw error
+
+  const byRef = new Map(
+    ((data ?? []) as SaleClientRow[]).map((row) => [row.reference.toUpperCase(), row]),
+  )
+
+  return movements.map((movement) => {
+    const reference = extractSaleReference(movement.comment)
+    if (!reference) return movement
+    const sale = byRef.get(reference)
+    if (!sale) return { ...movement, sale_reference: reference }
+    return {
+      ...movement,
+      sale_reference: reference,
+      client_name: sale.client_name,
+      client_code: sale.client_code,
+    }
+  })
+}
 
 export interface MovementListResult {
   data: StockMovement[]
@@ -47,7 +97,8 @@ export async function listMovements(
     .range(from, to)
 
   if (error) throw error
-  return { data: (data ?? []) as StockMovement[], total: count ?? 0 }
+  const enriched = await enrichMovementsWithClients(userId, (data ?? []) as StockMovement[])
+  return { data: enriched, total: count ?? 0 }
 }
 
 export type MovementCounts = Record<MovementType, number>
@@ -92,7 +143,7 @@ export async function fetchMovementsForExport(
     .limit(limit)
 
   if (error) throw error
-  return (data ?? []) as StockMovement[]
+  return enrichMovementsWithClients(userId, (data ?? []) as StockMovement[])
 }
 
 export async function listRecentMovements(
@@ -107,7 +158,7 @@ export async function listRecentMovements(
     .limit(limit)
 
   if (error) throw error
-  return (data ?? []) as StockMovement[]
+  return enrichMovementsWithClients(userId, (data ?? []) as StockMovement[])
 }
 
 export interface RecordMovementInput {

@@ -8,6 +8,7 @@ import { DataTable } from '../ui/data-table'
 import type { DataTableFeatures } from '../ui/data-table-features'
 import { Skeleton, SkeletonGroup } from '../ui/skeleton'
 import { EmptyState, ErrorState } from '../ui/states'
+import { movementContextLabel } from '../../lib/movements'
 import { supabaseErrorMessage } from '../../lib/supabase'
 import { cn, formatDate, formatQuantity } from '../../lib/utils'
 import { useUserLabel, type UserLabel } from '../../hooks/useWorkspaceUsers'
@@ -48,7 +49,19 @@ function buildRecentColumns(userLabel: UserLabel) {
     }),
     column.accessor('reason', {
       header: 'Motif',
-      meta: { cellClassName: 'text-muted-foreground' },
+      cell: ({ row }) => {
+        const context = movementContextLabel(row.original)
+        return (
+          <div className="min-w-0">
+            <p className="text-foreground">{row.original.reason}</p>
+            {context ? (
+              <p className="max-w-48 truncate text-xs text-muted-foreground" title={context}>
+                {context}
+              </p>
+            ) : null}
+          </div>
+        )
+      },
     }),
     column.accessor('created_by', {
       header: 'Utilisateur',
@@ -74,6 +87,7 @@ function MovementListItem({ movement }: { movement: StockMovement }) {
   const delta = Number(movement.quantity_after) - Number(movement.quantity_before)
   const style = DELTA_STYLES[movement.type]
   const Icon = style.icon
+  const context = movementContextLabel(movement)
 
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
@@ -86,6 +100,12 @@ function MovementListItem({ movement }: { movement: StockMovement }) {
           <span className="font-mono">{movement.product_reference}</span>
           <span aria-hidden="true"> · </span>
           {formatDate(movement.created_at)}
+          {context ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              {context}
+            </>
+          ) : null}
         </p>
       </div>
       <div className="shrink-0 text-end">

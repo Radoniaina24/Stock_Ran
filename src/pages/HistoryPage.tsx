@@ -32,6 +32,7 @@ import { fetchMovementsExport, useMovementCounts, useMovements } from '../hooks/
 import { useProductOptions } from '../hooks/useProducts'
 import { exportMovementsCsv } from '../lib/csv'
 import { DATE_PRESETS, formatDayLabel, groupByDay, matchPreset, presetRange } from '../lib/history'
+import { movementContextLabel } from '../lib/movements'
 import { supabaseErrorMessage } from '../lib/supabase'
 import { cn, formatDateRange, formatQuantity } from '../lib/utils'
 import {
@@ -116,16 +117,26 @@ function buildHistoryColumns(onOpen: (movement: StockMovement) => void, userLabe
     }),
     column.accessor('reason', {
       header: 'Motif',
-      cell: ({ row }) => (
-        <div className="min-w-0">
-          <p className="text-foreground">{capitalize(row.original.reason)}</p>
-          {row.original.comment ? (
-            <p className="max-w-56 truncate text-xs text-muted-foreground" title={row.original.comment}>
-              {row.original.comment}
-            </p>
-          ) : null}
-        </div>
-      ),
+      cell: ({ row }) => {
+        const context = movementContextLabel(row.original)
+        return (
+          <div className="min-w-0">
+            <p className="text-foreground">{capitalize(row.original.reason)}</p>
+            {context ? (
+              <p className="max-w-56 truncate text-xs text-muted-foreground" title={context}>
+                {row.original.client_name ? (
+                  <>
+                    <span className="text-foreground/80">{row.original.client_name}</span>
+                    {row.original.sale_reference ? ` · ${row.original.sale_reference}` : ''}
+                  </>
+                ) : (
+                  context
+                )}
+              </p>
+            ) : null}
+          </div>
+        )
+      },
     }),
     column.accessor('created_by', {
       header: 'Par',
@@ -182,6 +193,7 @@ function MovementTimeline({ rows, onOpen }: { rows: StockMovement[]; onOpen: (mo
             {group.items.map((movement) => {
               const style = MOVEMENT_STYLES[movement.type]
               const delta = movementDelta(movement)
+              const context = movementContextLabel(movement)
               return (
                 <li key={movement.id}>
                   <button
@@ -196,7 +208,7 @@ function MovementTimeline({ rows, onOpen }: { rows: StockMovement[]; onOpen: (mo
                       <span className="block truncate text-sm font-medium text-foreground">{movement.product_name}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {timeFormat.format(new Date(movement.created_at))} · {capitalize(movement.reason)}
-                        {movement.comment ? ` · ${movement.comment}` : ''}
+                        {context ? ` · ${context}` : ''}
                       </span>
                     </span>
                     <span className="shrink-0 text-end">

@@ -26,6 +26,8 @@ describe('movementsToCsv', () => {
     expect(header).toContain('Stock avant')
     expect(header).toContain('Stock après')
     expect(header).toContain('Utilisateur')
+    expect(header).toContain('Client')
+    expect(header).toContain('Vente')
   })
 
   it('traduit le type de mouvement', () => {
