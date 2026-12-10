@@ -275,7 +275,7 @@ function buildProductColumns(actions: ProductActions) {
   ])
 }
 
-function ProductCard({ product, actions }: { product: Product; actions: ProductActions }) {
+function ProductCard({ product, actions }: { product: ProductListItem; actions: ProductActions }) {
   const status = getProductStatus(product)
 
   return (
@@ -320,6 +320,23 @@ function ProductCard({ product, actions }: { product: Product; actions: ProductA
             Seuil d’alerte : {formatQuantity(product.low_stock_threshold)} {product.unit}
           </p>
         </div>
+
+        {product.sale_price > 0 ? (
+          <dl className="flex w-full items-start justify-between gap-2 rounded-lg bg-muted/50 p-2.5">
+            <div className="min-w-0">
+              <dt className="text-[11px] text-muted-foreground">Prix total</dt>
+              <dd className="truncate text-sm font-semibold tabular-nums text-foreground">
+                {formatAmount(product.quantity * product.sale_price)}
+              </dd>
+            </div>
+            <div className="min-w-0 text-right">
+              <dt className="text-[11px] text-muted-foreground">Prix total fixe</dt>
+              <dd className="truncate text-sm font-semibold tabular-nums text-foreground">
+                {formatAmount(product.entered_quantity * product.sale_price)}
+              </dd>
+            </div>
+          </dl>
+        ) : null}
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border px-2 py-1.5">
